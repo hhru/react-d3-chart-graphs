@@ -23,6 +23,15 @@ const Circle = styled.circle`
 const CIRCLE_RADIUS = 5;
 const QUARTILIES_ARRAY_LENGTH = 2;
 
+const hasValue = (value) => !!value || value === 0;
+
+const hasBox = (numbers) =>
+    !!numbers &&
+    hasValue(numbers.min) &&
+    hasValue(numbers.max) &&
+    !!numbers.quartiles &&
+    numbers.quartiles.length === QUARTILIES_ARRAY_LENGTH;
+
 class BoxPlotItem extends Component {
     static propTypes = {
         scales: PropTypes.shape({
@@ -37,26 +46,12 @@ class BoxPlotItem extends Component {
     render() {
         const { scales, datum, isClickable, colorScale } = this.props;
         const { xScale, yScale } = scales;
-        const min = datum.numbers.min;
-        const max = datum.numbers.max;
         const xPosition = xScale(datum.title) + xScale.bandwidth() / 2;
-        const yMax = yScale(max);
-        const yMin = yScale(min);
-        const width = xScale.bandwidth();
-        const x1Position = xPosition - width / 2;
-        const x2Position = xPosition + width / 2;
-        const median = datum.numbers.median;
-        const yMedian = yScale(median);
-        let barHeight = 0;
-
-        if (datum.numbers.quartiles && datum.numbers.quartiles.length === QUARTILIES_ARRAY_LENGTH) {
-            barHeight = yScale(datum.numbers.quartiles[0]) - yScale(datum.numbers.quartiles[1]);
-        }
 
         const outliers =
             datum.outliers &&
             datum.outliers.map((outlier) => {
-                return outlier.value ? (
+                return hasValue(outlier.value) ? (
                     <Circle
                         key={outlier.value}
                         data-type="outlier"
@@ -71,9 +66,18 @@ class BoxPlotItem extends Component {
                 ) : null;
             });
 
-        if (!datum.numbers || datum.quartiles || !datum.numbers.max || !datum.numbers.min) {
+        if (!hasBox(datum.numbers)) {
             return <g>{outliers}</g>;
         }
+
+        const { min, max, median, quartiles } = datum.numbers;
+        const yMax = yScale(max);
+        const yMin = yScale(min);
+        const yMedian = yScale(median);
+        const width = xScale.bandwidth();
+        const x1Position = xPosition - width / 2;
+        const x2Position = xPosition + width / 2;
+        const barHeight = yScale(quartiles[0]) - yScale(quartiles[1]);
 
         return (
             <g>
@@ -84,11 +88,11 @@ class BoxPlotItem extends Component {
                 <Bar
                     key={datum.title}
                     x={xScale(datum.title)}
-                    y={yScale(datum.numbers.quartiles[1])}
+                    y={yScale(quartiles[1])}
                     datum={datum}
                     isClickable={isClickable}
                     height={barHeight}
-                    width={xScale.bandwidth()}
+                    width={width}
                     fill={colorScale(max)}
                     fillOpacity={0.7}
                 />

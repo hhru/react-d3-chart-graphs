@@ -32,22 +32,22 @@ class Chart extends Component {
         parentWidth: PropTypes.number,
     };
 
-    handleBarHover = this.props.handleBarHover ? this.props.handleBarHover.bind(null) : () => {};
+    handleMouseMoveThrottled = throttle((item, event) => {
+        const { handleBarHover } = this.props;
 
-    handleMouseMoveThrottled = throttle((item) => {
-        const datum = JSON.parse(item);
-
-        if (datum && datum.title !== this.cacheBarHovered) {
-            this.cacheBarHovered = datum.title;
-            this.handleBarHover(datum);
-        } else if (datum === null && this.cacheBarHovered !== null) {
-            this.cacheBarHovered = datum;
-            this.handleBarHover(datum);
+        if (!handleBarHover || item === this.cacheBarHovered) {
+            return;
         }
+
+        this.cacheBarHovered = item;
+        handleBarHover(JSON.parse(item), event);
     }, 50);
 
     handleMouseMove = (event) => {
-        this.handleMouseMoveThrottled(event.target.getAttribute('data-datum'));
+        this.handleMouseMoveThrottled(event.target.getAttribute('data-datum'), {
+            clientX: event.clientX,
+            clientY: event.clientY,
+        });
     };
 
     handleBarClick = (event) => {
@@ -118,7 +118,7 @@ class Chart extends Component {
                             key={datum.titleBar}
                             scales={{ xScale, yScale }}
                             y={yScale(datum.titleBar)}
-                            isClickable={!!this.handleBarClick}
+                            isClickable={!!this.props.handleBarClick}
                             margins={canvasMargins}
                             height={height}
                             data={datum}
@@ -130,7 +130,7 @@ class Chart extends Component {
                     {render &&
                         render({
                             scales: { xScale, yScale },
-                            isClickable: !!this.handleBarClick,
+                            isClickable: !!this.props.handleBarClick,
                             margins: canvasMargins,
                             height,
                             fillOpacity: fillOpacity || DEFAULT_FILL_OPACITY,

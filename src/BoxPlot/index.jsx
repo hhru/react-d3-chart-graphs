@@ -43,12 +43,16 @@ class BoxPlot extends Component {
         if (target === this.prevEventTarget) {
             return;
         }
+        const isOutlierLeft = this.isOutlierHovered;
         this.prevEventTarget = target;
+        this.isOutlierHovered = type === 'outlier';
 
-        if (this.props.handleOutlierHover && type === 'outlier') {
+        if (this.props.handleOutlierHover && this.isOutlierHovered) {
             this.props.handleOutlierHover(datum, event);
         } else if (this.props.handleBarHover) {
             this.props.handleBarHover(datum, event);
+        } else if (this.props.handleOutlierHover && isOutlierLeft) {
+            this.props.handleOutlierHover(null, event);
         }
     }, 50);
 
@@ -72,7 +76,9 @@ class BoxPlot extends Component {
             axesProps,
             margins,
             handleBarClick,
+            handleBarHover,
             handleOutlierClick,
+            handleOutlierHover,
             colorScale,
         } = this.props;
         const { legend, padding, ticksCount, tickFormat, exponent } = axesProps;
@@ -85,10 +91,11 @@ class BoxPlot extends Component {
             height: 500,
         };
         const isClickable = handleBarClick || handleOutlierClick;
+        const isHoverable = handleBarHover || handleOutlierHover;
 
         let maxValue = Math.max(
             ...data.reduce((result, data) => {
-                if (data.outliers.length !== 0) {
+                if (data.outliers) {
                     result.push(...data.outliers.map((outlier) => outlier.value));
                 }
                 if (data.numbers && data.numbers.max) {
@@ -138,7 +145,7 @@ class BoxPlot extends Component {
 
         return (
             <svg
-                onMouseMove={this.props.handleBarHover ? this.handleMouseMove : undefined}
+                onMouseMove={isHoverable ? this.handleMouseMove : undefined}
                 onClick={isClickable ? this.handleClick : undefined}
                 width={svgDimensions.width}
                 height={svgDimensions.height}

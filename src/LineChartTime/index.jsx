@@ -39,18 +39,16 @@ class LineChartTime extends Component {
         }),
         parentWidth: PropTypes.number,
     };
-    handleCircleHover = this.props.handleCircleHover ? this.props.handleCircleHover : () => {};
 
     handleMouseMoveThrottled = throttle((item, event) => {
-        const datum = JSON.parse(item);
+        const { handleCircleHover } = this.props;
 
-        if (datum && datum.title !== this.cacheBarHovered) {
-            this.cacheBarHovered = datum.title;
-            this.handleCircleHover(datum, event);
-        } else if (datum === null && this.cacheBarHovered !== null) {
-            this.cacheBarHovered = datum;
-            this.handleCircleHover(datum, event);
+        if (!handleCircleHover || item === this.cacheBarHovered) {
+            return;
         }
+
+        this.cacheBarHovered = item;
+        handleCircleHover(JSON.parse(item), event);
     }, 50);
 
     handleMouseMove = (event) => {
@@ -58,6 +56,10 @@ class LineChartTime extends Component {
             clientX: event.clientX,
             clientY: event.clientY,
         });
+    };
+
+    handleBarClick = (event) => {
+        this.props.handleBarClick(JSON.parse(event.target.getAttribute('data-datum')));
     };
 
     renderCircles = (datum) => {
@@ -100,7 +102,7 @@ class LineChartTime extends Component {
                 key={datum.title}
                 fill="none"
                 stroke={
-                    stackColors[datum.title] && stackColors[datum.title].color ? stackColors[datum.title].color : 'ccc'
+                    stackColors[datum.title] && stackColors[datum.title].color ? stackColors[datum.title].color : '#ccc'
                 }
                 strokeLinejoin="round"
                 strokeLinecap="round"
