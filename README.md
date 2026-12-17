@@ -39,6 +39,7 @@ Consists of the following properties:
             left: 80
         }
      ```
+- height - type: Number. Default value = 500. Chart height in pixels.
 - colorScale - type Object. Sets the color of the bar, depending on the value on the y-axis with the help of the function
  d3-interpolate.
     Fields (default values):
@@ -538,6 +539,8 @@ Consists of the following properties:
     }
     ```
 - hideCircles -type: Boolean. Hide "circles" data point.
+- handleBarClick - The click event is raised when the user clicks on the canvas. If user clicked on Circle, argument -
+item of data and metrics current Circle. If user click on canvas without Circle, argument is `null`
 - handleCircleHover - The mouseenter and mouseleave events. If user moved mouse in Circle, first argument - item of data
 and metrics current Circle, second - event data.
     ```

@@ -27,18 +27,16 @@ class Chart extends PureComponent {
 
     xScale = scaleBand();
     yScale = scaleLinear();
-    handleBarHover = this.props.handleBarHover ? this.props.handleBarHover.bind(null) : () => {};
 
     handleMouseMoveThrottled = throttle((item, event) => {
-        const datum = JSON.parse(item);
+        const { handleBarHover } = this.props;
 
-        if (datum && datum.title !== this.cacheBarHovered) {
-            this.cacheBarHovered = datum.title;
-            this.handleBarHover(datum, event);
-        } else if (datum === null && this.cacheBarHovered !== null) {
-            this.cacheBarHovered = datum;
-            this.handleBarHover(datum, event);
+        if (!handleBarHover || item === this.cacheBarHovered) {
+            return;
         }
+
+        this.cacheBarHovered = item;
+        handleBarHover(JSON.parse(item), event);
     }, 50);
 
     handleMouseMove = (event) => {
@@ -79,13 +77,11 @@ class Chart extends PureComponent {
             maxValue = 0;
         }
 
-        data.forEach((datum, index) => {
-            datum.index = index;
-        });
+        const indexedData = data.map((datum, index) => ({ ...datum, index }));
 
         const xScale = this.xScale
             .padding(paddingMultiplier || defaultPaddingMultiplier)
-            .domain(data.map((d) => d.index))
+            .domain(indexedData.map((d) => d.index))
             .range([canvasMargins.left, svgDimensions.width - canvasMargins.right]);
 
         const yScale = this.yScale
@@ -124,9 +120,9 @@ class Chart extends PureComponent {
                     />
                     <StackedBars
                         scales={{ xScale, yScale }}
-                        isClickable={!!this.handleBarClick}
+                        isClickable={!!this.props.handleBarClick}
                         margins={canvasMargins}
-                        data={this.props.data}
+                        data={indexedData}
                         maxValue={maxValue}
                         stackColors={stackColors}
                         svgDimensions={svgDimensions}

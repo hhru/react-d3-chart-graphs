@@ -10,6 +10,7 @@ import ResponsiveWrapper from 'src/ResponsiveWrapper';
 
 const COLOR_SCALE_MIN_DEFAULT = '#B2EBF2';
 const COLOR_SCALE_MAX_DEFAULT = '#00BCD4';
+const DEFAULT_HEIGHT = 500;
 
 class Chart extends Component {
     static propTypes = {
@@ -36,18 +37,16 @@ class Chart extends Component {
 
     xScale = scaleBand();
     yScale = scaleLinear();
-    handleBarHover = this.props.handleBarHover ? this.props.handleBarHover.bind(null) : () => {};
 
     handleMouseMoveThrottled = throttle((item, event) => {
-        const datum = JSON.parse(item);
+        const { handleBarHover } = this.props;
 
-        if (datum && datum.title !== this.cacheBarHovered) {
-            this.cacheBarHovered = datum.title;
-            this.handleBarHover(datum, event);
-        } else if (datum === null && this.cacheBarHovered !== null) {
-            this.cacheBarHovered = datum;
-            this.handleBarHover(datum, event);
+        if (!handleBarHover || item === this.cacheBarHovered) {
+            return;
         }
+
+        this.cacheBarHovered = item;
+        handleBarHover(JSON.parse(item), event);
     }, 50);
 
     handleMouseMove = (event) => {
@@ -69,7 +68,7 @@ class Chart extends Component {
         const canvasMargins = margins || defaultMargins;
         const svgDimensions = {
             width: Math.max(this.props.parentWidth, 300),
-            height: 500,
+            height: this.props.height || DEFAULT_HEIGHT,
         };
         let maxValue = Math.max(...data.map((d) => d.value));
 
